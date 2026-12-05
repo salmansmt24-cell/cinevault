@@ -7,7 +7,7 @@ export async function PATCH(req:Request,{params}:{params:Promise<{id:string}>}){
  try{
   const u=await requireSession();assertPermission(u.role,"media:update");
   const {id}=await params;const b=await req.json();
-  const allowed=["title","slug","synopsis","media_type","category_id","release_year","poster_url","backdrop_url","language","country","rating","status","is_pinned","is_featured","is_trending"];
+  const allowed=["title","slug","synopsis","media_type","category_id","release_year","poster_url","backdrop_url","language","country","rating","status","is_pinned","is_featured","is_trending","runtime_minutes","seo_title","seo_description"];
   const keys=Object.keys(b).filter(k=>allowed.includes(k));
   if(!keys.length)return NextResponse.json({error:"No valid fields supplied"},{status:400});
   if(b.slug!==undefined&&!slugOk(b.slug))return NextResponse.json({error:"Invalid slug"},{status:400});
