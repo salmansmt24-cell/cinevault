@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";import {db} from "@/lib/db";
+export const dynamic="force-dynamic";
+export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){try{const {id}=await params;const r=await db.query("UPDATE download_sources d SET download_count=d.download_count+1 FROM media m WHERE d.id=$1 AND d.media_id=m.id AND d.is_active=true AND m.status='published' RETURNING d.url");if(!r.rowCount)return NextResponse.json({error:"Download unavailable"},{status:404});return NextResponse.redirect(r.rows[0].url,302);}catch{return NextResponse.json({error:"Download temporarily unavailable"},{status:503});}}
