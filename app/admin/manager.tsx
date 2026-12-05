@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 type Item={id:string;title:string;slug:string;media_type:string;status:string;poster_url?:string|null;is_pinned?:boolean};
-type Stream={id:string;media_id:string;label:string;url:string;source_type:string;priority:number;is_active:boolean};
+type Stream={id:string;media_id?:string|null;episode_id?:string|null;label:string;url:string;source_type:string;priority:number;is_active:boolean};
 export default function Manager({role}:{role:string}){
  const [items,setItems]=useState<Item[]>([]),[categories,setCategories]=useState<any[]>([]),[streams,setStreams]=useState<Stream[]>([]),[episodes,setEpisodes]=useState<any[]>([]),[msg,setMsg]=useState("");
  const [title,setTitle]=useState(""),[slug,setSlug]=useState(""),[type,setType]=useState("movie"),[poster,setPoster]=useState(""),[category,setCategory]=useState("");
