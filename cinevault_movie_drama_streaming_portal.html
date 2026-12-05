@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVault — Movie & Drama Streaming Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            red: '#E50914',
+                            dark: '#0B0B0F',
+                            card: '#14141C',
+                            hover: '#1F1F2B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for sleek dark theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0B0F;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #272736;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E50914;
+        }
+        .hero-gradient {
+            background: linear-gradient(to top, #0B0B0F 8%, rgba(11, 11, 15, 0.75) 45%, rgba(11, 11, 15, 0.2) 100%),
+                        linear-gradient(to right, #0B0B0F 15%, rgba(11, 11, 15, 0.6) 55%, rgba(11, 11, 15, 0.1) 100%);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-gray-100 font-sans antialiased selection:bg-brand-red selection:text-white min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Navigation Header -->
+    <header id="navbar" class="fixed top-0 w-full z-40 transition-all duration-300 bg-gradient-to-b from-black/90 via-black/60 to-transparent backdrop-blur-sm border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20 gap-4">
+                
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-6">
+                    <a href="#" onclick="resetFilters()" class="flex items-center gap-2.5 group shrink-0">
+                        <div class="w-9 h-9 rounded-lg bg-brand-red flex items-center justify-center shadow-lg shadow-red-600/30 group-hover:scale-105 transition-transform">
+                            <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
+                        </div>
+                        <span class="text-xl md:text-2xl font-extrabold tracking-tight text-white">
+                            Cine<span class="text-brand-red">Vault</span>
+                        </span>
+                    </a>
+
+                    <!-- Desktop Navigation Tabs -->
+                    <nav class="hidden lg:flex items-center gap-1" id="desktop-nav">
+                        <!-- Rendered dynamically -->
+                    </nav>
+                </div>
+
+                <!-- Right Actions: Search & Add Media -->
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 justify-end max-w-md">
+                    <!-- Real-time Search Bar -->
+                    <div class="relative flex-1 max-w-xs">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input 
+                            type="text" 
+                            id="search-input"
+                            placeholder="Search movies, dramas..." 
+                            class="w-full bg-white/10 hover:bg-white/15 focus:bg-brand-card text-sm text-white placeholder-gray-400 pl-9 pr-8 py-2 rounded-full border border-white/10 focus:border-brand-red focus:outline-none transition-all"
+                        >
+                        <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Data Management Dropdown / Button -->
+                    <button onclick="openDataModal()" title="Backup / Export / Import JSON" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 border border-white/10 transition-colors shrink-0">
+                        <i data-lucide="database" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- + Add Movie / Drama Button -->
+                    <button onclick="openAddModal()" class="flex items-center gap-1.5 bg-brand-red hover:bg-red-700 text-white text-sm font-semibold px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full shadow-lg shadow-red-600/25 transition-all active:scale-95 shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Add Media</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile / Tablet Category Scroll Bar -->
+            <div class="flex lg:hidden items-center gap-2 pb-3 overflow-x-auto no-scrollbar" id="mobile-nav">
+                <!-- Rendered dynamically -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+        <!-- Featured Hero Banner -->
+        <section id="hero-section" class="relative w-full h-[65vh] sm:h-[75vh] min-h-[460px] max-h-[760px] flex items-end overflow-hidden">
+            <!-- Hero Background Image -->
+            <img id="hero-backdrop" src="" alt="Featured Backdrop" class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 scale-105">
+            <!-- Gradient Overlay -->
+            <div class="absolute inset-0 hero-gradient"></div>
+
+            <!-- Hero Content -->
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-16 w-full">
+                <div class="max-w-2xl space-y-3 sm:space-y-4">
+                    <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-medium">
+                        <span class="px-2.5 py-1 rounded-md bg-brand-red text-white font-bold uppercase tracking-wider text-[11px]">Featured Spotlight</span>
+                        <span id="hero-category" class="px-2.5 py-1 rounded-md bg-white/15 backdrop-blur-md text-gray-200">Movie</span>
+                        <span class="flex items-center gap-1 text-amber-400 font-semibold">
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <span id="hero-rating">8.9</span>
+                        </span>
+                        <span id="hero-year" class="text-gray-300">2024</span>
+                    </div>
+
+                    <h1 id="hero-title" class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight">
+                        Loading Title...
+                    </h1>
+
+                    <p id="hero-desc" class="text-gray-300 text-sm sm:text-base line-clamp-3 leading-relaxed max-w-xl">
+                        Loading description...
+                    </p>
+
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        <button id="hero-watch-btn" class="flex items-center gap-2 bg-white hover:bg-gray-200 text-black font-bold px-6 py-3 rounded-xl shadow-xl transition-all active:scale-95">
+                            <i data-lucide="play" class="w-5 h-5 fill-black"></i>
+                            <span>Watch Now</span>
+                        </button>
+                        <button id="hero-info-btn" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold px-5 py-3 rounded-xl border border-white/15 transition-all">
+                            <i data-lucide="info" class="w-5 h-5"></i>
+                            <span>Stream Info</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalog Section -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <!-- Section Header & Stats -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 id="grid-heading" class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+                        <span>All Movies & Dramas</span>
+                        <span id="media-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-gray-300">0</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-400 mt-0.5">Click any title to launch theater mode (Supports Google Drive, YouTube & Direct MP4)</p>
+                </div>
+
+                <!-- Quick Sort / Filter Info -->
+                <div class="flex items-center gap-2">
+                    <select id="sort-select" onchange="renderGrid()" class="bg-brand-card border border-white/10 text-gray-200 text-xs sm:text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-brand-red">
+                        <option value="newest">Sort: Recently Added</option>
+                        <option value="rating">Sort: Highest Rated</option>
+                        <option value="year">Sort: Release Year</option>
+                        <option value="title">Sort: A - Z</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Media Grid -->
+            <div id="media-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+                <!-- Cards injected via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden py-20 text-center space-y-4 bg-brand-card/50 rounded-2xl border border-white/5">
+                <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto text-gray-400">
+                    <i data-lucide="film" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-white">No movies or dramas found</h3>
+                <p class="text-sm text-gray-400 max-w-md mx-auto">Try adjusting your search query, switching categories, or add a new movie/drama link to your vault.</p>
+                <button onclick="resetFilters()" class="px-4 py-2 bg-brand-red hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors">
+                    Reset Filters
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-black/40 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-gray-400">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-white">Cine<span class="text-brand-red">Vault</span></span>
+                <span>• Personal Media Server & Streaming Portal</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="openDataModal()" class="hover:text-white transition-colors">Export / Backup Catalog</button>
+                <span>•</span>
+                <span>Ready for Vercel Deployment</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- 1. THEATER VIDEO PLAYER MODAL                                         -->
+    <!-- ===================================================================== -->
+    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/95 backdrop-blur-md p-3 sm:p-6 overflow-y-auto">
+        <div class="relative w-full max-w-5xl bg-brand-card rounded-2xl border border-white/10 shadow-2xl overflow-hidden my-auto">
+            
+            <!-- Top Bar -->
+            <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-black/60 border-b border-white/10">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span id="player-badge" class="px-2.5 py-0.5 rounded bg-brand-red text-white text-xs font-bold shrink-0">Movie</span>
+                    <h3 id="player-title" class="text-base sm:text-lg font-bold text-white truncate">Movie Title</h3>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="delete-media-btn" title="Delete from catalog" class="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-white/10 transition-colors">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closePlayerModal()" class="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responsive Video Container (16:9) -->
+            <div class="relative w-full aspect-video bg-black flex items-center justify-center" id="video-wrapper">
+                <!-- Video or Iframe injected dynamically -->
+            </div>
+
+            <!-- Media Details Footer -->
+            <div class="p-4 sm:p-6 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 text-xs sm:text-sm text-gray-300">
+                        <span class="flex items-center gap-1 text-amber-400 font-semibold">
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <span id="player-rating">8.5</span>
+                        </span>
+                        <span>•</span>
+                        <span id="player-year">2024</span>
+                        <span>•</span>
+                        <span id="player-source-type" class="px-2 py-0.5 rounded bg-white/10 text-gray-300 text-xs">Stream</span>
+                    </div>
+                    <a id="player-external-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs text-brand-red hover:underline flex items-center gap-1">
+                        <span>Open Original Link</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+                <p id="player-desc" class="text-sm text-gray-300 leading-relaxed">
+                    Synopsis goes here...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ADD MOVIE / DRAMA MODAL                                            -->
+    <!-- ===================================================================== -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="relative w-full max-w-xl bg-brand-card rounded-2xl border border-white/10 shadow-2xl overflow-hidden my-auto">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="film" class="w-5 h-5 text-brand-red"></i>
+                    <span>Add New Movie / Drama</span>
+                </h3>
+                <button onclick="closeAddModal()" class="text-gray-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="add-media-form" onsubmit="handleAddMedia(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Title *</label>
+                    <input type="text" id="input-title" required placeholder="e.g., Goblin (Episode 1) or Interstellar" class="w-full bg-brand-dark border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Category *</label>
+                        <select id="input-category" class="w-full bg-brand-dark border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red">
+                            <option value="Movies">Movies</option>
+                            <option value="K-Drama">K-Drama</option>
+                            <option value="Bangla Drama">Bangla Drama</option>
+                            <option value="Series">Series</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Release Year *</label>
+                        <input type="number" id="input-year" required value="2025" min="1950" max="2030" class="w-full bg-brand-dark border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Rating (1-10) *</label>
+                        <input type="number" id="input-rating" required value="8.8" step="0.1" min="1" max="10" class="w-full bg-brand-dark border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                        Video / Stream URL * 
+                        <span class="text-[11px] font-normal text-emerald-400 ml-1">(Google Drive, YouTube, or .mp4 link)</span>
+                    </label>
+                    <input type="url" id="input-video" required placeholder="https://drive.google.com/file/d/.../view or YouTube/MP4 link" class="w-full bg-brand-dark border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red">
+                    <p class="text-[11px] text-gray-400 mt-1">Tip: Google Drive share links are automatically converted to embeddable stream format.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Poster Thumbnail URL *</label>
+                    <input type="url" id="input-poster" required placeholder="https://images.unsplash.com/..." class="w-full bg-brand-dark border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Synopsis / Episode Notes</label>
+                    <textarea id="input-desc" rows="3" placeholder="Write a short description or episode list..." class="w-full bg-brand-dark border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium text-gray-200 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-red hover:bg-red-700 text-sm font-semibold text-white shadow-lg shadow-red-600/25 transition-all">
+                        Save to Portal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. EXPORT / IMPORT JSON MODAL (FOR VERCEL PERSISTENCE)                -->
+    <!-- ===================================================================== -->
+    <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="relative w-full max-w-2xl bg-brand-card rounded-2xl border border-white/10 shadow-2xl overflow-hidden my-auto">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="database" class="w-5 h-5 text-brand-red"></i>
+                    <span>Catalog Backup & Vercel Sync (JSON)</span>
+                </h3>
+                <button onclick="closeDataModal()" class="text-gray-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3.5 text-xs text-blue-200 leading-relaxed">
+                    <strong>How to save permanently on Vercel:</strong> Because browsers save new items in LocalStorage, click <strong>Copy JSON</strong> below and paste it into the <code>DEFAULT_CATALOG</code> array inside your <code>index.html</code> file before pushing to GitHub/Vercel!
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-400">Current Catalog JSON</label>
+                        <div class="flex items-center gap-2">
+                            <button onclick="copyJsonToClipboard()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-md flex items-center gap-1 transition-colors">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copy JSON</span>
+                            </button>
+                            <button onclick="downloadJsonFile()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-md flex items-center gap-1 transition-colors">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Download .json</span>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="json-textarea" rows="8" class="w-full bg-brand-dark border border-white/10 rounded-xl p-3 font-mono text-xs text-emerald-400 focus:outline-none focus:border-brand-red"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                    <button onclick="resetToDefaults()" class="text-xs text-red-400 hover:text-red-300 underline">
+                        Reset to Factory Sample Data
+                    </button>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="closeDataModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-medium text-gray-200">
+                            Close
+                        </button>
+                        <button onclick="importJsonFromTextarea()" class="px-4 py-2 rounded-xl bg-brand-red hover:bg-red-700 text-xs sm:text-sm font-semibold text-white">
+                            Import / Load JSON
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION JAVASCRIPT LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // Categories Configuration
+        const CATEGORIES = ['All', 'Movies', 'K-Drama', 'Bangla Drama', 'Series'];
+        const STORAGE_KEY = 'cinevault_media_catalog_v1';
+
+        // Pre-populated Sample Catalog (Replace or expand this array for permanent Vercel hosting)
+        const DEFAULT_CATALOG = [
+            {
+                id: 'item-1',
+                title: 'Tears of Steel (Sci-Fi Edition)',
+                category: 'Movies',
+                year: 2024,
+                rating: 8.9,
+                poster: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+                description: 'In a dystopian future Amsterdam, a group of warriors and scientists gather at the Oude Kerk to stage a crucial event from the past in a desperate attempt to rescue the world from destructive robots.'
+            },
+            {
+                id: 'item-2',
+                title: 'Queen of Tears — Official Trailer',
+                category: 'K-Drama',
+                year: 2024,
+                rating: 9.4,
+                poster: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80',
+                videoUrl: 'https://www.youtube.com/watch?v=Gg2D8zrzlOA',
+                description: 'The queen of department stores and the prince of supermarkets weather a marital crisis—until love miraculously begins to bloom again.'
+            },
+            {
+                id: 'item-3',
+                title: 'Monsoon in Dhaka (বর্ষার গল্প)',
+                category: 'Bangla Drama',
+                year: 2025,
+                rating: 9.1,
+                poster: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=800&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1600&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                description: 'Two strangers stranded at a quiet tea stall in Old Dhaka during a heavy monsoon downpour discover an unexpected connection spanning years of memories.'
+            },
+            {
+                id: 'item-4',
+                title: 'Big Buck Bunny (4K Master)',
+                category: 'Movies',
+                year: 2023,
+                rating: 8.5,
+                poster: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1600&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+                description: 'A giant, gentle rabbit tries to enjoy a peaceful spring morning in the forest, until three mischievous rodents push his patience to the limit.'
+            },
+            {
+                id: 'item-5',
+                title: 'Cyber Seoul: Episode 01',
+                category: 'Series',
+                year: 2025,
+                rating: 9.2,
+                poster: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1600&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+                description: 'Inside a neon-lit underground server network in Gangnam, a rogue archivist uncovers encrypted files that could rewrite digital history.'
+            },
+            {
+                id: 'item-6',
+                title: 'Midnight Express — Seoul',
+                category: 'K-Drama',
+                year: 2024,
+                rating: 8.8,
+                poster: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=800&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1600&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+                description: 'A lone traveler embarks on a perilous journey across frozen mountains and ancient cities to find a lost companion.'
+            },
+            {
+                id: 'item-7',
+                title: 'Podma Parer Golpo (পদ্মা পাড়ের গল্প)',
+                category: 'Bangla Drama',
+                year: 2024,
+                rating: 9.0,
+                poster: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+                description: 'Set against the serene backdrop of the Padma river, a family drama unfolds as an artist returns to his ancestral village after a decade abroad.'
+            },
+            {
+                id: 'item-8',
+                title: 'Interstellar — IMAX Preview',
+                category: 'Movies',
+                year: 2024,
+                rating: 9.6,
+                poster: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=800&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1600&q=80',
+                videoUrl: 'https://www.youtube.com/watch?v=zSWdZVtXT7E',
+                description: 'A team of explorers travel through a wormhole in space in an attempt to ensure humanity’s survival beyond a dying Earth.'
+            }
+        ];
+
+        // State Variables
+        let catalog = [];
+        let activeCategory = 'All';
+        let searchQuery = '';
+        let currentHeroItem = null;
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCatalog();
+            renderNavTabs();
+            updateHeroBanner();
+            renderGrid();
+            setupSearchListener();
+            lucide.createIcons();
+        });
+
+        // Load from LocalStorage or Fallback to Default
+        function loadCatalog() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    catalog = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_CATALOG];
+                } else {
+                    catalog = [...DEFAULT_CATALOG];
+                    saveCatalog();
+                }
+            } catch (e) {
+                console.error('Error reading localStorage:', e);
+                catalog = [...DEFAULT_CATALOG];
+            }
+        }
+
+        // Save to LocalStorage
+        function saveCatalog() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
+            } catch (e) {
+                console.error('Error saving to localStorage:', e);
+            }
+        }
+
+        // Render Navigation Tabs (Desktop & Mobile)
+        function renderNavTabs() {
+            const desktopNav = document.getElementById('desktop-nav');
+            const mobileNav = document.getElementById('mobile-nav');
+
+            desktopNav.innerHTML = CATEGORIES.map(cat => `
+                <button 
+                    onclick="setCategory('${cat}')" 
+                    class="px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
+                        activeCategory === cat 
+                        ? 'bg-white/15 text-white font-semibold' 
+                        : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    }">
+                    ${cat}
+                </button>
+            `).join('');
+
+            mobileNav.innerHTML = CATEGORIES.map(cat => `
+                <button 
+                    onclick="setCategory('${cat}')" 
+                    class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${
+                        activeCategory === cat 
+                        ? 'bg-brand-red border-brand-red text-white font-semibold' 
+                        : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10'
+                    }">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        // Set Category Filter
+        function setCategory(cat) {
+            activeCategory = cat;
+            renderNavTabs();
+            renderGrid();
+        }
+
+        // Setup Search Input
+        function setupSearchListener() {
+            const input = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search');
+
+            input.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim().toLowerCase();
+                clearBtn.classList.toggle('hidden', searchQuery === '');
+                renderGrid();
+            });
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            searchQuery = '';
+            document.getElementById('clear-search').classList.add('hidden');
+            renderGrid();
+        }
+
+        function resetFilters() {
+            activeCategory = 'All';
+            clearSearch();
+            renderNavTabs();
+            renderGrid();
+        }
+
+        // Update Featured Hero Banner
+        function updateHeroBanner() {
+            if (catalog.length === 0) return;
+            // Pick highest rated or first item
+            currentHeroItem = catalog[0];
+
+            const backdropEl = document.getElementById('hero-backdrop');
+            backdropEl.src = currentHeroItem.backdrop || currentHeroItem.poster;
+            backdropEl.onerror = () => {
+                backdropEl.src = 'https://placehold.co/1600x900/14141C/E50914?text=CineVault+Featured';
+            };
+
+            document.getElementById('hero-category').textContent = currentHeroItem.category;
+            document.getElementById('hero-rating').textContent = Number(currentHeroItem.rating).toFixed(1);
+            document.getElementById('hero-year').textContent = currentHeroItem.year;
+            document.getElementById('hero-title').textContent = currentHeroItem.title;
+            document.getElementById('hero-desc').textContent = currentHeroItem.description || 'Stream now in high definition on CineVault.';
+
+            document.getElementById('hero-watch-btn').onclick = () => openPlayerModal(currentHeroItem.id);
+            document.getElementById('hero-info-btn').onclick = () => openPlayerModal(currentHeroItem.id);
+        }
+
+        // Render Filtered & Sorted Media Grid
+        function renderGrid() {
+            const grid = document.getElementById('media-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countBadge = document.getElementById('media-count');
+            const heading = document.getElementById('grid-heading').querySelector('span');
+            const sortBy = document.getElementById('sort-select').value;
+
+            // Filter
+            let filtered = catalog.filter(item => {
+                const matchesCat = activeCategory === 'All' || item.category === activeCategory;
+                const matchesSearch = !searchQuery || 
+                    item.title.toLowerCase().includes(searchQuery) ||
+                    item.category.toLowerCase().includes(searchQuery) ||
+                    (item.description && item.description.toLowerCase().includes(searchQuery));
+                return matchesCat && matchesSearch;
+            });
+
+            // Sort
+            if (sortBy === 'rating') {
+                filtered.sort((a, b) => b.rating - a.rating);
+            } else if (sortBy === 'year') {
+                filtered.sort((a, b) => b.year - a.year);
+            } else if (sortBy === 'title') {
+                filtered.sort((a, b) => a.title.localeCompare(b.title));
+            }
+
+            // Update Header Info
+            heading.textContent = activeCategory === 'All' ? 'All Movies & Dramas' : `${activeCategory} Collection`;
+            countBadge.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(item => `
+                <div onclick="openPlayerModal('${item.id}')" class="group relative bg-brand-card rounded-xl overflow-hidden border border-white/5 hover:border-brand-red/60 shadow-lg hover:shadow-red-950/20 transition-all duration-300 cursor-pointer flex flex-col">
+                    <!-- Poster Wrapper -->
+                    <div class="relative aspect-[2/3] w-full overflow-hidden bg-gray-900">
+                        <img 
+                            src="${item.poster}" 
+                            alt="${escapeHtml(item.title)}" 
+                            loading="lazy"
+                            onerror="this.src='https://placehold.co/600x900/14141C/E50914?text=${encodeURIComponent(item.title)}'"
+                            class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                        >
+                        
+                        <!-- Top Badges -->
+                        <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1">
+                            <span class="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[11px] font-semibold text-gray-200 border border-white/10">
+                                ${escapeHtml(item.category)}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[11px] font-bold text-amber-400 flex items-center gap-1 border border-white/10">
+                                <i data-lucide="star" class="w-3 h-3 fill-amber-400"></i>
+                                ${Number(item.rating).toFixed(1)}
+                            </span>
+                        </div>
+
+                        <!-- Hover Play Overlay -->
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <div class="w-14 h-14 rounded-full bg-brand-red text-white flex items-center justify-center shadow-xl shadow-red-600/40 transform scale-75 group-hover:scale-100 transition-transform duration-300">
+                                <i data-lucide="play" class="w-6 h-6 fill-white ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer Info -->
+                    <div class="p-3.5 flex-1 flex flex-col justify-between">
+                        <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-brand-red transition-colors line-clamp-1">
+                            ${escapeHtml(item.title)}
+                        </h3>
+                        <div class="flex items-center justify-between text-xs text-gray-400 mt-1.5">
+                            <span>${item.year}</span>
+                            <span class="text-[11px] text-gray-500">${detectSourceLabel(item.videoUrl)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // SMART VIDEO URL PARSER (Google Drive, YouTube, Direct MP4/WebM)
+        // =====================================================================
+        function parseStreamSource(url) {
+            const cleanUrl = url.trim();
+
+            // 1. Google Drive Link Detection & Conversion
+            // Matches /file/d/FILE_ID/ or ?id=FILE_ID
+            const driveRegex = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=))([a-zA-Z0-9_-]+)/;
+            const driveMatch = cleanUrl.match(driveRegex);
+            if (driveMatch && driveMatch[1]) {
+                return {
+                    type: 'iframe',
+                    label: 'Google Drive',
+                    embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview`
+                };
+            }
+
+            // 2. YouTube Link Detection & Conversion
+            const ytRegex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const ytMatch = cleanUrl.match(ytRegex);
+            if (ytMatch && ytMatch[1]) {
+                return {
+                    type: 'iframe',
+                    label: 'YouTube',
+                    embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`
+                };
+            }
+
+            // 3. Direct HTML5 Video (.mp4, .webm, .ogg, or cloud storage direct link)
+            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(cleanUrl)) {
+                return {
+                    type: 'video',
+                    label: 'Direct MP4',
+                    embedUrl: cleanUrl
+                };
+            }
+
+            // 4. Generic Embed / Iframe Fallback (e.g., Dailymotion, Vimeo, Streamtape, etc.)
+            return {
+                type: 'iframe',
+                label: 'Web Stream',
+                embedUrl: cleanUrl
+            };
+        }
+
+        function detectSourceLabel(url) {
+            if (!url) return 'Stream';
+            if (url.includes('drive.google.com')) return 'Google Drive';
+            if (url.includes('youtube.com') || url.includes('youtu.be')) return 'YouTube';
+            if (/\.(mp4|webm|ogg)/i.test(url)) return 'Direct HD';
+            return 'Embed';
+        }
+
+        // Open Theater Player Modal
+        function openPlayerModal(id) {
+            const item = catalog.find(m => m.id === id);
+            if (!item) return;
+
+            const modal = document.getElementById('player-modal');
+            const wrapper = document.getElementById('video-wrapper');
+            const source = parseStreamSource(item.videoUrl);
+
+            document.getElementById('player-badge').textContent = item.category;
+            document.getElementById('player-title').textContent = item.title;
+            document.getElementById('player-rating').textContent = Number(item.rating).toFixed(1);
+            document.getElementById('player-year').textContent = item.year;
+            document.getElementById('player-source-type').textContent = source.label;
+            document.getElementById('player-desc').textContent = item.description || 'No synopsis available.';
+            document.getElementById('player-external-link').href = item.videoUrl;
+
+            // Delete Button Action
+            document.getElementById('delete-media-btn').onclick = () => deleteMediaItem(item.id);
+
+            // Inject Player
+            if (source.type === 'video') {
+                wrapper.innerHTML = `
+                    <video controls autoplay playsinline class="w-full h-full object-contain bg-black">
+                        <source src="${source.embedUrl}" type="video/mp4">
+                        Your browser does not support HTML5 video playback.
+                    </video>
+                `;
+            } else {
+                wrapper.innerHTML = `
+                    <iframe 
+                        src="${source.embedUrl}" 
+                        class="w-full h-full border-0" 
+                        allow="autoplay; fullscreen; encrypted-media; picture-in-picture" 
+                        allowfullscreen>
+                    </iframe>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closePlayerModal() {
+            const modal = document.getElementById('player-modal');
+            const wrapper = document.getElementById('video-wrapper');
+            wrapper.innerHTML = ''; // Stop playback immediately
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function deleteMediaItem(id) {
+            catalog = catalog.filter(item => item.id !== id);
+            saveCatalog();
+            closePlayerModal();
+            updateHeroBanner();
+            renderGrid();
+            showToast('Removed title from your vault.', 'info');
+        }
+
+        // =====================================================================
+        // ADD NEW MEDIA MODAL & HANDLERS
+        // =====================================================================
+        function openAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            document.getElementById('add-media-form').reset();
+        }
+
+        function handleAddMedia(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('input-title').value.trim();
+            const category = document.getElementById('input-category').value;
+            const year = parseInt(document.getElementById('input-year').value, 10) || 2025;
+            const rating = parseFloat(document.getElementById('input-rating').value) || 8.5;
+            const videoUrl = document.getElementById('input-video').value.trim();
+            const poster = document.getElementById('input-poster').value.trim();
+            const description = document.getElementById('input-desc').value.trim();
+
+            const newItem = {
+                id: 'item-' + Date.now(),
+                title,
+                category,
+                year,
+                rating,
+                poster,
+                backdrop: poster,
+                videoUrl,
+                description: description || `Watch ${title} (${year}) in ${category}.`
+            };
+
+            catalog.unshift(newItem);
+            saveCatalog();
+            closeAddModal();
+            updateHeroBanner();
+            renderGrid();
+            showToast(`"${title}" added to CineVault!`, 'success');
+        }
+
+        // =====================================================================
+        // DATA EXPORT / IMPORT MODAL (FOR VERCEL DEPLOYMENT)
+        // =====================================================================
+        function openDataModal() {
+            const modal = document.getElementById('data-modal');
+            const textarea = document.getElementById('json-textarea');
+            textarea.value = JSON.stringify(catalog, null, 2);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeDataModal() {
+            const modal = document.getElementById('data-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function copyJsonToClipboard() {
+            const textarea = document.getElementById('json-textarea');
+            textarea.select();
+            document.execCommand('copy');
+            showToast('JSON catalog copied to clipboard!', 'success');
+        }
+
+        function downloadJsonFile() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(catalog, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "cinevault-catalog.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast('Downloaded cinevault-catalog.json', 'success');
+        }
+
+        function importJsonFromTextarea() {
+            try {
+                const raw = document.getElementById('json-textarea').value;
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) {
+                    throw new Error('JSON must be an array of movie/drama objects.');
+                }
+                catalog = parsed;
+                saveCatalog();
+                updateHeroBanner();
+                renderGrid();
+                closeDataModal();
+                showToast(`Successfully loaded ${catalog.length} titles!`, 'success');
+            } catch (err) {
+                showToast('Invalid JSON format. Please check syntax.', 'error');
+            }
+        }
+
+        function resetToDefaults() {
+            catalog = [...DEFAULT_CATALOG];
+            saveCatalog();
+            document.getElementById('json-textarea').value = JSON.stringify(catalog, null, 2);
+            updateHeroBanner();
+            renderGrid();
+            showToast('Catalog reset to default sample titles.', 'info');
+        }
+
+        // Utility: Escape HTML to prevent XSS
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, match => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[match]));
+        }
+
+        // Utility: Toast Notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-400/30',
+                error: 'bg-red-600 text-white border-red-400/30',
+                info: 'bg-gray-800 text-white border-white/15'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-2xl border text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closePlayerModal();
+                closeAddModal();
+                closeDataModal();
+            }
+        });
+    </script>
+</body>
+</html>
