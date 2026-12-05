@@ -7,6 +7,7 @@ import TitleAssets from "@/components/TitleAssets";
 import ReviewPanel from "@/components/ReviewPanel";
 import ViewTracker from "@/components/ViewTracker";
 export const dynamic="force-dynamic";
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const r=await db.query("SELECT title,synopsis,poster_url,seo_title,seo_description FROM media WHERE slug=$1",[slug]);const m=r.rows[0];if(!m)return {title:"Title not found | CineVault"};return {title:m.seo_title||m.title+" | CineVault",description:m.seo_description||m.synopsis||"Discover "+m.title+" on CineVault.",openGraph:{title:m.seo_title||m.title,description:m.seo_description||m.synopsis||"",images:m.poster_url?[m.poster_url]:[]}};}
 export default async function TitlePage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
  const r=await db.query("SELECT m.*,c.name AS category_name FROM media m LEFT JOIN categories c ON c.id=m.category_id WHERE m.slug=$1 AND m.status='published'",[slug]);
