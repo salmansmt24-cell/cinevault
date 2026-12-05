@@ -1,0 +1,3 @@
+"use client";
+import {useState} from "react";
+export default function ReportLink({mediaId,sourceKind,sourceId}:{mediaId:string;sourceKind:"stream"|"download";sourceId:string}){const [done,setDone]=useState(false);async function report(){const details=window.prompt("What is wrong with this link? (optional)")||"";const r=await fetch("/api/reports",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({media_id:mediaId,source_kind:sourceKind,source_id:sourceId,reason:"broken",details})});if(r.ok)setDone(true);}return <button className="source-btn" onClick={()=>void report()} disabled={done}>{done?"Reported":"Report issue"}</button>}
