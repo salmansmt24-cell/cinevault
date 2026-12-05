@@ -17,7 +17,7 @@ export async function PATCH(req:Request,{params}:{params:Promise<{id:string}>}){
   if(b.status==="published")assertPermission(u.role,"media:publish");
   if((b.is_pinned!==undefined||b.is_featured!==undefined||b.is_trending!==undefined)&&u.role!=="super_admin"&&u.role!=="admin"&&u.role!=="manager")return NextResponse.json({error:"Forbidden"},{status:403});
   const sets:string[]=[];const vals:unknown[]=[];
-  for(const k of keys){vals.push(b[k]);sets.push(`${k}=$${vals.length}`);}
+  for(const k of keys){vals.push(b[k]);sets.push(`${k}=${vals.length}`);}\n  if(b.status==="published")sets.push("published_at=COALESCE(published_at,now())");
   vals.push(u.id);sets.push(`updated_by=$${vals.length}`);sets.push("updated_at=now()");
   vals.push(id);
   const q=await db.query(`UPDATE media SET ${sets.join(",")} WHERE id=$${vals.length} RETURNING *`,vals);
