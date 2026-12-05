@@ -18,7 +18,7 @@ const tabs:{id:Tab;label:string;icon:string;roles:string[]}[]=[
  {id:"team",label:"Team",icon:"♙",roles:["super_admin"]}
 ];
 const inputClass="field";
-export default function Manager({role}:{role:string}){
+export default function Manager({role,userName}:{role:string;userName:string}){
  const [tab,setTab]=useState<Tab>("overview"),[items,setItems]=useState<Item[]>([]),[categories,setCategories]=useState<any[]>([]),[streams,setStreams]=useState<Stream[]>([]),[episodes,setEpisodes]=useState<any[]>([]),[msg,setMsg]=useState(""),[loading,setLoading]=useState(true);
  const [query,setQuery]=useState(""),[statusFilter,setStatusFilter]=useState("all"),[typeFilter,setTypeFilter]=useState("all");
  const [title,setTitle]=useState(""),[slug,setSlug]=useState(""),[type,setType]=useState("movie"),[poster,setPoster]=useState(""),[backdrop,setBackdrop]=useState(""),[synopsis,setSynopsis]=useState(""),[year,setYear]=useState(""),[runtime,setRuntime]=useState(""),[language,setLanguage]=useState(""),[country,setCountry]=useState(""),[category,setCategory]=useState("");
@@ -66,7 +66,7 @@ export default function Manager({role}:{role:string}){
  const titleName=(id:string|null|undefined)=>items.find(x=>x.id===id)?.title||episodes.find(e=>e.id===id)?.title||"Episode";
  return <div className="admin-workspace">
   <aside className="admin-sidebar"><div className="admin-brand"><span className="brand-mark">CV</span><span><b>CineVault</b><small>CONTROL CENTER</small></span></div><div className="sidebar-caption">WORKSPACE</div>{visibleTabs.map(t=><button key={t.id} className={"sidebar-link "+(tab===t.id?"active":"")} onClick={()=>setTab(t.id)}><span>{t.icon}</span>{t.label}{tab===t.id&&<i/>}</button>)}<div className="sidebar-bottom"><div className="online-dot"/> System workspace <small>v1.1 · {role.replace("_"," ")}</small></div></aside>
-  <div className="admin-main"><div className="admin-topbar"><div><span className="muted">CINEVAULT / ADMIN</span><h1>{visibleTabs.find(t=>t.id===tab)?.label||"Dashboard"}</h1></div><div className="admin-top-actions"><span className="role-pill">{role.replace("_"," ")}</span><button className="source-btn" onClick={()=>void load()}>↻ Refresh</button></div></div>
+  <div className="admin-main"><div className="admin-topbar"><div><span className="muted">CINEVAULT / CONTROL CENTER</span><h1>{visibleTabs.find(t=>t.id===tab)?.label||"Dashboard"}</h1></div><div className="admin-top-actions"><span className="admin-user-label">{userName}</span><span className="role-pill">{role.replace("_"," ")}</span><a className="source-btn" href="/">↗ Public site</a><button className="source-btn" onClick={()=>void load()}>↻ Refresh</button><form action="/api/auth/logout" method="post"><button className="source-btn admin-signout" type="submit">Sign out</button></form></div></div>
    {msg&&<div className="admin-toast" role="status">{msg}<button onClick={()=>setMsg("")}>×</button></div>}
    {loading&&<div className="panel loading-panel">Loading your workspace…</div>}
    {!loading&&tab==="overview"&&<div className="admin-section">
