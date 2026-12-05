@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";import {db} from "@/lib/db";
+export const dynamic="force-dynamic";
+export async function GET(req:Request){try{const slug=new URL(req.url).searchParams.get("slug");if(!slug)return NextResponse.json({error:"slug required"},{status:400});const r=await db.query("SELECT d.id,d.label,d.quality,d.format,d.file_size,d.download_count FROM download_sources d JOIN media m ON m.id=d.media_id WHERE m.slug=$1 AND m.status='published' AND d.is_active=true ORDER BY d.priority DESC,d.quality",[slug]);return NextResponse.json({items:r.rows});}catch{return NextResponse.json({error:"Downloads temporarily unavailable"},{status:503});}}
