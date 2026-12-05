@@ -1,0 +1,7 @@
+import Link from "next/link";
+import {redirect} from "next/navigation";
+import {getSession} from "@/lib/auth";
+import {db} from "@/lib/db";
+import Manager from "./manager";
+export const dynamic="force-dynamic";
+export default async function Admin(){const user=await getSession();if(!user)redirect("/login");const [media,users,cats]=await Promise.all([db.query("SELECT count(*)::int AS n FROM media"),db.query("SELECT count(*)::int AS n FROM users"),db.query("SELECT count(*)::int AS n FROM categories")]);return <><header className="nav"><strong>CineVault Admin</strong><span className="muted">{user.name} · {user.role.replace("_"," ")}</span><span style={{marginLeft:"auto"}}><Link href="/">Public site</Link> · <form action="/api/auth/logout" method="post" style={{display:"inline"}}><button className="btn">Sign out</button></form></span></header><main className="shell"><h1>Dashboard</h1><p className="muted">Content operations and team workspace.</p><div className="grid"><div className="panel"><div className="muted">Total titles</div><div className="stat">{media.rows[0].n}</div></div><div className="panel"><div className="muted">Team accounts</div><div className="stat">{users.rows[0].n}</div></div><div className="panel"><div className="muted">Categories</div><div className="stat">{cats.rows[0].n}</div></div></div><Manager role={user.role}/></main></>}
