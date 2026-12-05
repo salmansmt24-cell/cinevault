@@ -9,3 +9,6 @@ CREATE TABLE IF NOT EXISTS audit_logs (id UUID PRIMARY KEY DEFAULT gen_random_uu
 CREATE INDEX IF NOT EXISTS media_status_published_idx ON media(status, published_at DESC);
 CREATE INDEX IF NOT EXISTS media_pinned_idx ON media(is_pinned, is_featured, is_trending);
 CREATE INDEX IF NOT EXISTS audit_logs_created_idx ON audit_logs(created_at DESC);
+
+-- Enforce the single-owner rule at database level.
+CREATE UNIQUE INDEX IF NOT EXISTS users_single_super_admin_idx ON users ((role)) WHERE role='super_admin';
