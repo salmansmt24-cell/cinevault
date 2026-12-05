@@ -4,6 +4,8 @@ import {db} from "@/lib/db";
 import {resolveDownloadSource} from "@/lib/download-links";
 import SiteHeader from "@/components/SiteHeader";
 import TitleAssets from "@/components/TitleAssets";
+import ReviewPanel from "@/components/ReviewPanel";
+import ViewTracker from "@/components/ViewTracker";
 export const dynamic="force-dynamic";
 export default async function TitlePage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
