@@ -1,0 +1,3 @@
+import type {MetadataRoute} from "next";import {db} from "@/lib/db";
+export const dynamic="force-dynamic";
+export default async function sitemap():Promise<MetadataRoute.Sitemap>{const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://cinevault-toi-toi.vercel.app").replace(/\/$/,"");const rows=await db.query("SELECT slug,updated_at FROM media WHERE status='published' ORDER BY updated_at DESC LIMIT 50000");return [{url:base,lastModified:new Date(),changeFrequency:"daily",priority:1},...rows.rows.map((x:any)=>({url:base+"/title/"+x.slug,lastModified:x.updated_at?new Date(x.updated_at):new Date(),changeFrequency:"weekly" as const,priority:0.8}))];}
