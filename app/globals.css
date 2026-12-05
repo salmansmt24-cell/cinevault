@@ -53,3 +53,60 @@
 @media(max-width:700px){.cv-detail-shell,.cv-watch-shell{padding:20px 15px 48px}.cv-detail-hero{grid-template-columns:112px minmax(0,1fr);gap:17px;padding:18px;min-height:0}.cv-detail-copy h1{font-size:28px;letter-spacing:-.8px}.cv-detail-copy>p{font-size:11px;line-height:1.65;margin:13px 0}.cv-detail-meta{gap:8px;font-size:9px}.cv-detail-copy .cv-hero-actions{margin-top:14px;gap:7px}.cv-detail-copy .cv-primary,.cv-detail-copy .cv-secondary{padding:10px 12px;font-size:9px}.cv-download-row{gap:9px;padding:10px}.cv-download-quality{min-width:57px;padding:8px 5px;font-size:10px}.cv-download-info b{font-size:10px}.cv-download-info small{font-size:9px}.cv-download-btn{padding:9px 10px;font-size:9px}.cv-login-card{padding:27px 22px}.cv-player-wrap{padding:7px;border-radius:13px}.cv-episode-grid{grid-template-columns:1fr}}
 
 .cv-facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.cv-facts-grid>div{padding:14px 15px;border:1px solid #302f45;background:#131421;border-radius:12px}.cv-facts-grid small,.cv-facts-grid b{display:block}.cv-facts-grid small{font-size:10px;color:#9996aa;margin-bottom:7px}.cv-facts-grid b{font-size:12px;text-transform:capitalize}.cv-section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}.cv-section-head h2{font-size:22px;margin:5px 0 0}.cv-result-count{font-size:9px;letter-spacing:.12em;color:#aaa7bd}.cv-trailer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.cv-trailer-card{overflow:hidden;border:1px solid #302f45;background:#131421;border-radius:13px;aspect-ratio:16/9}.cv-trailer-card iframe{width:100%;height:100%;border:0}.cv-trailer-card>a{height:100%;display:grid;place-items:center;color:#e9d5ff;font-size:13px}.cv-screenshot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.cv-screenshot-grid figure{margin:0;overflow:hidden;border:1px solid #302f45;background:#131421;border-radius:12px}.cv-screenshot-grid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.cv-screenshot-grid figcaption{padding:9px 11px;color:#c4c1d2;font-size:10px}.cv-related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px}.cv-related-card{overflow:hidden;border:1px solid #302f45;background:#131421;border-radius:12px;transition:.2s}.cv-related-card:hover{border-color:#8b5cf6;transform:translateY(-3px)}.cv-related-poster{aspect-ratio:2/3;background:#201c2c;display:grid;place-items:center}.cv-related-poster img{width:100%;height:100%;object-fit:cover}.cv-related-info{padding:10px}.cv-related-info b,.cv-related-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv-related-info b{font-size:11px}.cv-related-info small{font-size:9px;color:#9996aa;margin-top:5px}@media(max-width:700px){.cv-section-head h2{font-size:18px}.cv-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cv-trailer-grid{grid-template-columns:1fr}}
+
+/* CineVault admin: align workspace with the approved dark-purple streaming identity.
+   Keep the existing dashboard structure and all component behavior unchanged. */
+.admin-page{width:100%;max-width:1680px;min-height:100vh;margin:0 auto;padding:22px clamp(14px,2.6vw,38px) 42px;background:#080912}
+.admin-workspace{grid-template-columns:248px minmax(0,1fr);gap:22px;margin:0;min-height:calc(100vh - 64px)}
+.admin-sidebar{background:linear-gradient(180deg,#111020 0%,#0e0e1b 100%);border-color:#302447;box-shadow:0 18px 50px #0004}
+.admin-brand{border-color:#302447}
+.brand-mark{background:linear-gradient(135deg,#a855f7,#6d28d9);box-shadow:0 8px 24px #9333ea44}
+.sidebar-caption{color:#8f83a8}
+.sidebar-link{color:#c0b8d0}
+.sidebar-link:hover{background:#211832;color:#fff}
+.sidebar-link.active{background:linear-gradient(100deg,#7c3aed35,#6d28d90d);color:#fff;box-shadow:inset 3px 0 #a855f7}
+.sidebar-link.active>span{color:#c084fc}
+.sidebar-link i{background:#c084fc;box-shadow:0 0 12px #a855f7}
+.sidebar-bottom{border-color:#302447;color:#c4b8d8}
+.admin-topbar{padding:5px 2px 17px;border-bottom:1px solid #25213a}
+.admin-topbar h1{color:#f7f3ff;letter-spacing:-.7px}
+.admin-topbar .muted{color:#a99bc4}
+.admin-top-actions{flex-wrap:wrap}
+.admin-user-label{font-size:12px;color:#e5dcf4;font-weight:700}
+.role-pill,.count-chip,.type-chip{border-color:#3a2b55;background:#171326;color:#d9c9f4}
+.welcome-panel{border-color:#4b2c70;background:radial-gradient(ellipse at 80% 0%,#9333ea35,transparent 48%),linear-gradient(120deg,#211532,#151322 72%)}
+.welcome-panel .eyebrow,.eyebrow{color:#c084fc}
+.admin-page .btn{background:linear-gradient(100deg,#9333ea,#6d28d9);box-shadow:0 7px 22px #7c3aed35}
+.admin-page .btn:hover{filter:brightness(1.12)}
+.stat-card{background:linear-gradient(145deg,#171426,#12121f);border-color:#302747}
+.stat-top i{color:#c084fc}
+.text-action{color:#c084fc}
+.text-action:hover{color:#e9d5ff}
+.quick-action:hover{background:#211832}
+.quick-action>span,.stream-icon,.episode-number,.category-symbol{background:#9333ea24;color:#c084fc}
+.progress-track{background:#302641}
+.progress-track i{background:linear-gradient(90deg,#9333ea,#c084fc)}
+.status-scheduled{background:#3b287255;color:#c4b5fd}
+.icon-action:hover{border-color:#a855f7}
+.flag-list span{color:#d8b4fe;background:#7e22ce33}
+.type-chip{border-color:#4b3570}
+.admin-page .field{border-color:#3a3150;background:#0d0c18;color:#f7f2ff}
+.admin-page .field:focus{outline:0;border-color:#a855f7;box-shadow:0 0 0 3px #9333ea22}
+.admin-page .source-btn{border:1px solid #403354;background:#191528;color:#e8def7;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.admin-page .source-btn:hover{border-color:#9b67db;background:#251a39}
+.admin-page .danger-outline,.admin-page .danger-action{color:#f0abfc}
+.admin-page .icon-action{border-color:#403354;background:#1a1728}
+.admin-page .admin-toast{border-color:#5b3a7b;background:#211832;color:#f3e8ff}
+.admin-page .admin-toast button{color:#e9d5ff}
+.admin-page .success-note{color:#c4b5fd}
+.admin-page .empty-state>span{color:#a78bfa}
+.admin-page .table-wrap{border-radius:10px}
+.admin-page .admin-table th{color:#b6a6d1;border-color:#3a3150}
+.admin-page .admin-table td{border-color:#29223a}
+.admin-page .category-card{border-color:#3a3150;background:#151323}
+.admin-page .avatar{background:#35234f;color:#e9d5ff}
+.admin-page .online-dot{background:#a78bfa;box-shadow:0 0 0 4px #a78bfa20}
+.admin-page .status-dot.good:before{background:#a78bfa}
+.admin-page .admin-signout{border-color:#633d78;color:#e9d5ff}
+@media(max-width:1050px){.admin-workspace{grid-template-columns:205px minmax(0,1fr)}}
+@media(max-width:720px){.admin-page{padding:12px 12px 28px}.admin-workspace{margin:0}.admin-sidebar{background:#111020;border-color:#302447}.admin-topbar{gap:12px;flex-wrap:wrap}.admin-top-actions{justify-content:flex-start}.admin-user-label{display:none}}
