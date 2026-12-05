@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {db} from "@/lib/db";
+export async function GET(req:Request){const secret=process.env.CRON_SECRET;if(!secret||req.headers.get("authorization")!=="Bearer "+secret)return NextResponse.json({error:"Unauthorized"},{status:401});const r=await db.query("UPDATE media SET status='published',published_at=now(),scheduled_at=NULL,updated_at=now() WHERE status='scheduled' AND scheduled_at<=now() RETURNING id");return NextResponse.json({published:r.rowCount||0});}
