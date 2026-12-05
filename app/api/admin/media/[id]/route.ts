@@ -11,7 +11,7 @@ export async function PATCH(req:Request,{params}:{params:Promise<{id:string}>}){
   const keys=Object.keys(b).filter(k=>allowed.includes(k));
   if(!keys.length)return NextResponse.json({error:"No valid fields supplied"},{status:400});
   if(b.slug!==undefined&&!slugOk(b.slug))return NextResponse.json({error:"Invalid slug"},{status:400});
-  if(b.media_type!==undefined&&!["movie","drama","series"].includes(b.media_type))return NextResponse.json({error:"Invalid media type"},{status:400});
+  if(b.media_type!==undefined&&!["movie","drama","series","anime","documentary","tv_show","short_film","reality_show","web_series","other"].includes(b.media_type))return NextResponse.json({error:"Invalid media type"},{status:400});
   if(b.status!==undefined&&!["draft","review","published","scheduled","archived"].includes(b.status))return NextResponse.json({error:"Invalid status"},{status:400});
   if(b.status==="published")assertPermission(u.role,"media:publish");
   if((b.is_pinned!==undefined||b.is_featured!==undefined||b.is_trending!==undefined)&&!["super_admin","admin","manager"].includes(u.role))return NextResponse.json({error:"Forbidden"},{status:403});
