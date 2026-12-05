@@ -13,11 +13,12 @@ export default async function TitlePage({params}:{params:Promise<{slug:string}>}
  const r=await db.query("SELECT m.*,c.name AS category_name FROM media m LEFT JOIN categories c ON c.id=m.category_id WHERE m.slug=$1 AND m.status='published'",[slug]);
  if(!r.rowCount)notFound();
  const m=r.rows[0];
- const [seasons,downloads,streams,related]=await Promise.all([
+ const [seasons,downloads,streams,related,people]=await Promise.all([
   db.query("SELECT s.id,s.season_number,s.title,e.id AS episode_id,e.episode_number,e.title AS episode_title FROM seasons s LEFT JOIN episodes e ON e.season_id=s.id WHERE s.media_id=$1 ORDER BY s.season_number,e.episode_number",[m.id]),
   db.query("SELECT id,label,quality,format,file_size,download_count,url FROM download_sources WHERE media_id=$1 AND is_active=true ORDER BY priority DESC,quality",[m.id]),
   db.query("SELECT id,label,url,source_type FROM stream_sources WHERE media_id=$1 AND is_active=true ORDER BY priority DESC,created_at",[m.id]),
-  db.query("SELECT id,title,slug,poster_url,media_type,release_year,rating FROM media WHERE status='published' AND id<>$1 AND (category_id=$2 OR media_type=$3) ORDER BY is_pinned DESC,is_trending DESC,is_featured DESC,published_at DESC NULLS LAST,created_at DESC LIMIT 8",[m.id,m.category_id,m.media_type])
+  db.query("SELECT id,title,slug,poster_url,media_type,release_year,rating FROM media WHERE status='published' AND id<>$1 AND (category_id=$2 OR media_type=$3) ORDER BY is_pinned DESC,is_trending DESC,is_featured DESC,published_at DESC NULLS LAST,created_at DESC LIMIT 8",[m.id,m.category_id,m.media_type]),
+  db.query("SELECT person_name,role,character_name FROM media_people WHERE media_id=$1 ORDER BY role,sort_order,person_name",[m.id])
  ]);
  return <div className="cv-app"><SiteHeader/><main className="cv-detail-shell">
   <Link href="/" className="cv-crumb">← Back to discover</Link>
