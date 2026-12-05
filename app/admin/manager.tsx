@@ -28,7 +28,7 @@ export default function Manager({role}:{role:string}){
   try{
    const [mr,cr]=await Promise.all([fetch("/api/admin/media"),fetch("/api/admin/categories")]);
    if(mr.ok){
-    const list=(await mr.json()).items||[];setItems(list);
+    const list:Item[]=(await mr.json()).items||[];setItems(list);
     const groupResults=await Promise.all(list.map(async x=>{
      const [sr,er]=await Promise.all([fetch("/api/admin/streams?media_id="+x.id),fetch("/api/admin/episodes?media_id="+x.id)]);
      const es=er.ok?(await er.json()).items||[]:[];
