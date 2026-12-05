@@ -1,0 +1,6 @@
+import {NextResponse} from "next/server";
+import {db} from "@/lib/db";
+import {requireSession} from "@/lib/auth";
+import {assertPermission} from "@/lib/rbac";
+export async function PATCH(req:Request,{params}:{params:Promise<{id:string}>}){try{const u=await requireSession();assertPermission(u.role,"media:update");const {id}=await params;const b=await req.json();const r=await db.query("UPDATE media_assets SET is_active=$1 WHERE id=$2 RETURNING *",[!!b.is_active,id]);if(!r.rowCount)return NextResponse.json({error:"Asset not found"},{status:404});return NextResponse.json({item:r.rows[0]});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Update failed"},{status:403});}}
+export async function DELETE(_req:Request,{params}:{params:Promise<{id:string}>}){try{const u=await requireSession();assertPermission(u.role,"media:update");const {id}=await params;const r=await db.query("DELETE FROM media_assets WHERE id=$1 RETURNING id",[id]);if(!r.rowCount)return NextResponse.json({error:"Asset not found"},{status:404});return NextResponse.json({ok:true});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Delete failed"},{status:403});}}
