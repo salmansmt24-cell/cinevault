@@ -1,0 +1,6 @@
+import {NextResponse} from "next/server";
+import {db} from "@/lib/db";
+import {requireSession} from "@/lib/auth";
+import {assertPermission} from "@/lib/rbac";
+export async function GET(){try{await requireSession();const r=await db.query("SELECT * FROM categories ORDER BY sort_order,name");return NextResponse.json({items:r.rows});}catch{return NextResponse.json({error:"Unauthorized"},{status:401});}}
+export async function POST(req:Request){try{const u=await requireSession();assertPermission(u.role,"categories:manage");const b=await req.json();if(typeof b.name!=="string"||!b.name.trim())return NextResponse.json({error:"Name required"},{status:400});const slug=(b.slug||b.name).toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const r=await db.query("INSERT INTO categories(name,slug,description,sort_order) VALUES($1,$2,$3,$4) RETURNING *",[b.name.trim(),slug,b.description||null,Number(b.sort_order)||0]);await db.query("INSERT INTO audit_logs(actor_id,action,entity_type,entity_id) VALUES($1,'create','category',$2)",[u.id,r.rows[0].id]);return NextResponse.json({item:r.rows[0]},{status:201});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Category creation failed"},{status:400});}}
