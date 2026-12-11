@@ -4,13 +4,13 @@ import Hls from "hls.js";
 type Source={id:string;label:string;url:string;source_type:string};type Subtitle={id:string;language:string;label:string;url:string;is_default:boolean};
 function providerView(raw:string){
  try{
-  const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\\./,"");
+  const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\./,"");
   if(host==="youtu.be"||host==="youtube.com"||host.endsWith(".youtube.com")){
    const id=u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop();
    if(id&&id!=="watch")return {kind:"embed" as const,url:"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)};
   }
   if(host==="drive.google.com"||host==="docs.google.com"){
-   const id=u.pathname.match(/\\/(?:file|document|presentation|spreadsheets)\\/d\\/([a-zA-Z0-9_-]+)/)?.[1]||u.searchParams.get("id");
+   const id=u.pathname.match(/\/(?:file|document|presentation|spreadsheets)\/d\/([a-zA-Z0-9_-]+)/)?.[1]||u.searchParams.get("id");
    if(id)return {kind:"embed" as const,url:"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview"};
   }
   if(host==="mega.nz"||host==="mega.co.nz"||host.endsWith(".mega.nz"))return {kind:"external" as const,url:raw};
@@ -23,7 +23,7 @@ export default function VideoPlayer({sources,subtitles=[],nextUrl}:{sources:Sour
  useEffect(()=>{
   const el=video.current;if(!el||!source||view?.kind!=="video")return;
   let hls:Hls|undefined;setError("");
-  const isHls=/\\.m3u8($|\\?)/i.test(view.url);
+  const isHls=/\.m3u8($|\?)/i.test(view.url);
   if(isHls&&Hls.isSupported()){hls=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30,maxBufferLength:60});hls.loadSource(view.url);hls.attachMedia(el);hls.on(Hls.Events.ERROR,(_event,data)=>{if(data.fatal)setError("This stream is unavailable or blocked by its provider.");});}
   else {el.src=view.url;el.load();}
   return ()=>{hls?.destroy();el.removeAttribute("src");el.load();};
