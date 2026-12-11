@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 type Media={id:string;title:string};type Asset={id:string;asset_type:string;title:string;url:string;is_active:boolean};
-export default function AssetManager(){const [media,setMedia]=useState<Media[]>([]),[selected,setSelected]=useState(""),[items,setItems]=useState<Asset[]>([]),[kind,setKind]=useState("trailer"),[title,setTitle]=useState(""),[url,setUrl]=useState(""),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false);
+export default function AssetManager(){const [media,setMedia]=useState<Media[]>([]),[selected,setSelected]=useState(""),[items,setItems]=useState<Asset[]>([]),[kind,setKind]=useState("trailer"),[title,setTitle]=useState(""),[url,setUrl]=useState(""),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false),[file,setFile]=useState<File|null>(null);
 async function loadMedia(){const r=await fetch("/api/admin/media");if(r.ok){const d=await r.json();setMedia(d.items||[]);if(!selected&&d.items?.length)setSelected(d.items[0].id);}}
 async function loadAssets(id=selected){if(!id){setItems([]);return;}const r=await fetch("/api/admin/assets?media_id="+id);if(r.ok)setItems((await r.json()).items||[]);}
 useEffect(()=>{void loadMedia();},[]);useEffect(()=>{void loadAssets(selected);},[selected]);
